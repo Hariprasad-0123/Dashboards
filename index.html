@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Sales Intelligence Dashboard</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="container">
+        
+        
+        <header>
+            <div class="header-title">
+                <h1>Interactive Sales Intelligence Dashboard</h1>
+                <p>Exploratory Data Analysis & Tableau/Power BI Mock Environment (July 1 - 10, 2026)</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn" onclick="window.print()"><i class="fa-solid fa-print"></i> Export PDF</button>
+                <button class="btn btn-primary" onclick="exportData()"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
+            </div>
+        </header>
+
+        
+        <section class="glass-card filter-bar">
+            <div class="filter-title">
+                <i class="fa-solid fa-filter"></i> Filters & Controls
+            </div>
+            
+            <div class="filter-group">
+                <span class="filter-label">Product:</span>
+                <select id="productFilter" class="filter-select" onchange="applyFilters()">
+                    <option value="All">All Products</option>
+                    <option value="Laptop">Laptop</option>
+                    <option value="Smartphone">Smartphone</option>
+                    <option value="Headphones">Headphones</option>
+                    <option value="Tablet">Tablet</option>
+                    <option value="Smartwatch">Smartwatch</option>
+                    <option value="Charging Cable">Charging Cable</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">State:</span>
+                <select id="stateFilter" class="filter-select" onchange="applyFilters()">
+                    <option value="All">All States</option>
+                    <option value="NY">New York (NY)</option>
+                    <option value="CA">California (CA)</option>
+                    <option value="TX">Texas (TX)</option>
+                </select>
+            </div>
+
+            <button class="btn" onclick="resetFilters()" style="margin-left: auto; height: 38px;">
+                <i class="fa-solid fa-arrows-rotate"></i> Reset
+            </button>
+        </section>
+
+        
+        <section class="kpi-grid">
+            <div class="glass-card kpi-card">
+                <div class="kpi-header">
+                    <span>Total Revenue</span>
+                    <div class="kpi-icon"><i class="fa-solid fa-dollar-sign"></i></div>
+                </div>
+                <div class="kpi-value" id="kpi-revenue">$0.00</div>
+                <div class="kpi-footer" id="kpi-revenue-footer">Filtered sales volume</div>
+            </div>
+
+            <div class="glass-card kpi-card secondary">
+                <div class="kpi-header">
+                    <span>Units Sold</span>
+                    <div class="kpi-icon"><i class="fa-solid fa-box"></i></div>
+                </div>
+                <div class="kpi-value" id="kpi-units">0</div>
+                <div class="kpi-footer" id="kpi-units-footer">Total physical units</div>
+            </div>
+
+            <div class="glass-card kpi-card accent">
+                <div class="kpi-header">
+                    <span>Avg Order Value</span>
+                    <div class="kpi-icon"><i class="fa-solid fa-calculator"></i></div>
+                </div>
+                <div class="kpi-value" id="kpi-aov">$0.00</div>
+                <div class="kpi-footer" id="kpi-aov-footer">Per order average</div>
+            </div>
+
+            <div class="glass-card kpi-card warning">
+                <div class="kpi-header">
+                    <span>Top Product</span>
+                    <div class="kpi-icon"><i class="fa-solid fa-star"></i></div>
+                </div>
+                <div class="kpi-value" id="kpi-best-prod">-</div>
+                <div class="kpi-footer" id="kpi-best-prod-footer">By sales revenue</div>
+            </div>
+        </section>
+
+        
+        <section class="charts-row-1">
+            
+            <div class="glass-card chart-card">
+                <div class="chart-header">
+                    <h3><i class="fa-solid fa-chart-line" style="color: var(--primary);"></i> Daily Revenue Trend</h3>
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">July 1st – July 10th</span>
+                </div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+            </div>
+            
+            
+            <div class="glass-card chart-card">
+                <div class="chart-header">
+                    <h3><i class="fa-solid fa-chart-pie" style="color: var(--secondary);"></i> Regional Contribution</h3>
+                </div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="stateShareChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="charts-row-2">
+            
+            <div class="glass-card chart-card">
+                <div class="chart-header">
+                    <h3><i class="fa-solid fa-chart-bar" style="color: var(--accent);"></i> Product Performance</h3>
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">Revenue & Quantity Sold</span>
+                </div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="productPerformanceChart"></canvas>
+                </div>
+            </div>
+
+            
+            <div class="glass-card chart-card">
+                <div class="chart-header">
+                    <h3><i class="fa-solid fa-chart-area" style="color: #a855f7;"></i> Revenue Value Distribution</h3>
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">Transaction Counts in Bins</span>
+                </div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="revenueDistributionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="charts-row-3">
+            
+            <div class="glass-card chart-card">
+                <div class="chart-header">
+                    <h3><i class="fa-solid fa-circle-nodes" style="color: var(--warning);"></i> Price vs Quantity Correlation (Scatter)</h3>
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">Bubble size shows total revenue</span>
+                </div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="priceQuantityChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        
+        <div class="bottom-grid">
+            
+            
+            <div>
+                <div class="section-header">
+                    <i class="fa-solid fa-table-list" style="color: var(--primary);"></i> Transaction Details
+                </div>
+                <div class="glass-card table-card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer Name</th>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Revenue</th>
+                                <th>Order Date</th>
+                                <th>State</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataset-body">
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            
+            <div>
+                <div class="section-header">
+                    <i class="fa-solid fa-lightbulb" style="color: var(--warning);"></i> Dynamic Statistics & Business Insights
+                </div>
+                <div class="glass-card insights-card">
+                    
+                    <h4 style="margin-bottom: 8px; font-size: 0.95rem; font-family: var(--font-display); color: #cbd5e1;">Filtered Metrics summary:</h4>
+                    <div class="stats-summary">
+                        <div class="stat-box">
+                            <div class="stat-label">Min Revenue</div>
+                            <div class="stat-val" id="stats-min">$0.00</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Max Revenue</div>
+                            <div class="stat-val" id="stats-max">$0.00</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Std Dev</div>
+                            <div class="stat-val" id="stats-std">$0.00</div>
+                        </div>
+                    </div>
+
+                    <div class="alert-box" style="margin-top: 18px;">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div>
+                            <h4>Data Quality Notice</h4>
+                            <p>
+                                Note: Missing Price values for Headphones were replaced with the median value of $400.00. 
+                                Missing quantities for Laptops were imputed to 1.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <h4><i class="fa-solid fa-chart-line" style="color: var(--accent);"></i> Revenue Drivers</h4>
+                        <p>
+                            Laptops drive the largest portion of sales revenue, accounting for <strong>$3,600.00</strong>. 
+                            However, Headphones and Charging Cables yield high volume shares (5 units each).
+                        </p>
+                    </div>
+
+                    <div class="insight-item">
+                        <h4><i class="fa-solid fa-location-crosshairs" style="color: var(--primary);"></i> Regional Market Focus</h4>
+                        <p>
+                            NY is our highest-yielding market, followed by CA. TX has lower contribution but suggests room for growth.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    
+    <script src="app.js"></script>
+</body>
+</html>
